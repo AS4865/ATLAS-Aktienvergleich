@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="description" content="Aktienvergleich — USA, Deutschland, Österreich. Echte Marktdaten, Suchvorschläge, KPIs & Charts.">
+  <meta property="og:title" content="StockCompare — Aktien vergleichen">
+  <meta property="og:description" content="US · DE · AT Aktienvergleich mit Echtdaten">
+  <title>StockCompare — Aktien vergleichen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* ══════════════════════════════════════
+   STOCK COMPARE — styles.css
+   Dark terminal-finance aesthetic
+   ══════════════════════════════════════ */
+
+
+
+:root {
+  --bg:          #0a0c10;
+  --card:        #12151c;
+  --card-2:      #161922;
+  --border:      #1e2330;
+  --green:       #22c55e;
+  --red:         #ef4444;
+  --amber:       #f59e0b;
+  --blue:        #3b82f6;
+  --col-a:       #a78bfa;
+  --col-b:       #38bdf8;
+  --text-1:      #f0f4ff;
+  --text-2:      #8892a4;
+  --text-3:      #4a5568;
+  --radius:      14px;
+  --radius-sm:   8px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0;
+}
+
+mark { background: rgba(167,139,250,0.25); color: var(--col-a); border-radius: 2px; padding: 0 1px; }
+
+/* ─── LAYOUT ─── */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+@supports (padding: max(0px)) {
+  .container {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+}
+
+/* ─── HEADER ─── */
+.site-header {
+  padding: 64px 0 40px;
+  text-align: center;
+  position: relative;
+}
+.site-header::before {
+  content: '';
+  position: absolute;
+  top: -150px; left: 50%; transform: translateX(-50%);
+  width: 800px; height: 400px;
+  background: radial-gradient(ellipse at center, rgba(167,139,250,0.1) 0%, rgba(56,189,248,0.06) 40%, transparent 70%);
+  pointer-events: none;
+}
+.header-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 24px;
+}
+.header-badge .dot { color: var(--green); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.site-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.site-header h1 .accent-a { color: var(--col-a); }
+.site-header h1 .accent-b { color: var(--col-b); }
+.site-header p {
+  color: var(--text-2);
+  font-size: 0.95rem;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* ─── SEARCH PANEL ─── */
+.search-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  margin: 40px 0;
+}
+.search-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.vs-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 32px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--text-3);
+}
+
+.search-col label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 8px;
+}
+.search-col label span { font-size: 0.9em; }
+
+.search-input-wrap {
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  color: var(--text-1);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.search-input:focus { border-color: var(--col-a); }
+.search-input::placeholder { color: var(--text-3); }
+.search-input.stock-b:focus { border-color: var(--col-b); }
+
+/* ─── SUGGESTIONS DROPDOWN ─── */
+.suggestions {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: #181c28;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  z-index: 100;
+  overflow: hidden;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(30,35,48,0.6);
+  transition: background 0.12s;
+  gap: 8px;
+}
+.suggestion-item:last-child { border-bottom: none; }
+.suggestion-item:hover { background: rgba(167,139,250,0.08); }
+
+.sug-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sug-flag { font-size: 1.1rem; flex-shrink: 0; }
+.sug-symbol { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; color: var(--text-1); }
+.sug-name { font-size: 0.75rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+
+.sug-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.sug-exchange {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-3);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.sug-sector {
+  font-size: 0.65rem;
+  color: var(--col-a);
+  background: rgba(167,139,250,0.1);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+/* ─── SELECTED TICKER DISPLAY ─── */
+.selected-stock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 28px;
+}
+.sel-flag { font-size: 1.1rem; }
+.sel-ticker { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; }
+.sel-ticker.a { color: var(--col-a); }
+.sel-ticker.b { color: var(--col-b); }
+.sel-name { font-size: 0.75rem; color: var(--text-2); }
+
+/* ─── COMPARE BUTTON ─── */
+.compare-btn-wrap { text-align: center; margin-top: 24px; }
+.compare-btn {
+  background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(56,189,248,0.15));
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 14px 40px;
+  border-radius: 999px;
+  cursor: not-allowed;
+  transition: all 0.25s;
+  -webkit-appearance: none;
+}
+.compare-btn.ready {
+  border-color: var(--col-a);
+  color: var(--text-1);
+  cursor: pointer;
+  background: linear-gradient(135deg, rgba(167,139,250,0.2), rgba(56,189,248,0.2));
+}
+.compare-btn.ready:hover {
+  background: linear-gradient(135deg, rgba(167,139,250,0.35), rgba(56,189,248,0.35));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(167,139,250,0.2);
+}
+.compare-btn.ready:active { transform: translateY(0); }
+
+/* ─── LOADING ─── */
+#loading {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 0;
+}
+.spinner {
+  width: 36px; height: 36px;
+  border: 2px solid var(--border);
+  border-top-color: var(--col-a);
+  border-right-color: var(--col-b);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#loading p { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-2); letter-spacing: 0.1em; }
+
+/* ─── ERROR ─── */
+#errorMsg {
+  display: none;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  color: var(--red);
+  font-size: 0.84rem;
+  margin-bottom: 24px;
+}
+
+/* ─── REPORT ─── */
+#report { display: none; }
+
+/* Report Header */
+.report-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px;
+  margin-bottom: 28px;
+}
+.rep-stock { display: flex; flex-direction: column; gap: 4px; }
+.rep-stock.b { text-align: right; }
+.rep-flag-sym { display: flex; align-items: center; gap: 8px; }
+.rep-stock.b .rep-flag-sym { justify-content: flex-end; }
+.rep-flag { font-size: 1.4rem; }
+.rep-sym { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; }
+.rep-sym.a { color: var(--col-a); }
+.rep-sym.b { color: var(--col-b); }
+.rep-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; }
+.rep-vs { font-family: 'Playfair Display', serif; font-style: italic; color: var(--text-3); font-size: 1.4rem; }
+
+/* ─── KPI GRID ─── */
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-3);
+  margin-bottom: 14px;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: transform 0.18s, border-color 0.18s;
+}
+.kpi-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.1); }
+.kpi-label-sm {
+  font-size: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+.kpi-pair { display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; margin-bottom: 8px; }
+.kpi-side { display: flex; flex-direction: column; gap: 2px; }
+.kpi-ticker-lbl { font-size: 0.58rem; font-family: 'JetBrains Mono', monospace; color: var(--text-3); }
+.kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 600; }
+.kpi-value.a { color: var(--col-a); }
+.kpi-value.b { color: var(--col-b); }
+.winner-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.winner-badge.green { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.winner-badge.blue  { background: rgba(59,130,246,0.12); color: var(--blue);  border: 1px solid rgba(59,130,246,0.3); }
+.winner-badge.amber { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.winner-badge.muted { background: rgba(255,255,255,0.04); color: var(--text-3); border: 1px solid var(--border); }
+
+/* ─── CHART ─── */
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.chart-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+.chart-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; }
+.chart-legend { display: flex; gap: 16px; flex-wrap: wrap; }
+.legend-dot { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-family: 'JetBrains Mono', monospace; color: var(--text-2); }
+.legend-dot::before {
+  content: '';
+  display: block;
+  width: 10px; height: 10px;
+  border-radius: 3px;
+  background: var(--col-a);
+}
+.legend-dot.b::before { background: var(--col-b); }
+.chart-wrap { position: relative; height: 280px; }
+.chart-note { font-size: 0.72rem; color: var(--text-3); font-family: 'JetBrains Mono', monospace; margin-top: 10px; }
+
+/* ─── SCORECARD ─── */
+.scorecard-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.scorecard {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+.scorecard thead tr { background: rgba(255,255,255,0.02); }
+.scorecard th {
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+}
+.scorecard td {
+  padding: 12px 16px;
+  font-size: 0.84rem;
+  border-bottom: 1px solid rgba(30,35,48,0.5);
+}
+.scorecard tr:last-child td { border-bottom: none; }
+.scorecard tr:hover td { background: rgba(255,255,255,0.015); }
+.sc-metric { color: var(--text-2); font-size: 0.82rem; }
+.sc-val { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; }
+.sc-val.a { color: var(--col-a); }
+.sc-val.b { color: var(--col-b); }
+
+/* ─── WINNER BANNER ─── */
+.winner-banner {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 44px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 48px;
+}
+.winner-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(167,139,250,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+.winner-crown { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+.winner-label-sm { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+#winnerName { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+#winnerDesc { color: var(--text-2); font-size: 0.9rem; max-width: 480px; margin: 0 auto 28px; }
+.score-pills { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.score-pill {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  min-width: 100px;
+  text-align: center;
+}
+.pill-label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.pill-val { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 600; }
+#scoreA { color: var(--col-a); }
+#scoreB { color: var(--col-b); }
+
+/* ─── FADE IN ─── */
+.fade-in { opacity: 0; transform: translateY(22px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── FOOTER ─── */
+.site-footer {
+  padding: 32px 0;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 0.72rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+@supports (padding-bottom: max(0px)) {
+  .site-footer { padding-bottom: max(32px, calc(env(safe-area-inset-bottom) + 16px)); }
+}
+
+/* ─── MOBILE ─── */
+@media (max-width: 640px) {
+  .site-header { padding: 48px 0 28px; }
+  .site-header h1 { font-size: 1.9rem; }
+
+  .search-panel { padding: 20px 16px; border-radius: 16px; }
+  .search-grid { grid-template-columns: 1fr; gap: 12px; }
+  .vs-divider { padding-top: 0; padding-bottom: 0; }
+
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-card { padding: 14px 12px; }
+  .kpi-value { font-size: 0.82rem; }
+
+  .report-header {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 12px;
+  }
+  .rep-stock.b { text-align: center; }
+  .rep-stock.b .rep-flag-sym { justify-content: center; }
+  .rep-flag-sym { justify-content: center; }
+  .rep-vs { display: none; }
+
+  .chart-wrap { height: 220px; }
+
+  .winner-banner { padding: 28px 16px; border-radius: 16px; }
+  #winnerName { font-size: 1.5rem; }
+  .score-pills { gap: 10px; }
+  .score-pill { min-width: 80px; padding: 10px 12px; }
+  .pill-val { font-size: 1.2rem; }
+
+  .compare-btn { padding: 14px 28px; font-size: 0.78rem; }
+
+  .sug-name { max-width: 140px; }
+}
+
+/* ─── TOUCH STATES ─── */
+* { -webkit-tap-highlight-color: rgba(167,139,250,0.1); }
+body { -webkit-overflow-scrolling: touch; }
+@media (hover: none) {
+  .kpi-card:hover { transform: none; border-color: var(--border); }
+  .compare-btn.ready:hover { transform: none; box-shadow: none; }
+}
+
+  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<div class="container">
+  <header class="site-header fade-in">
+    <div class="header-badge">
+      <span class="dot">●</span> Echtzeit-Marktdaten · US · DE · AT
+    </div>
+    <h1>
+      <span class="accent-a">Aktien</span>
+      <span class="accent-b">Vergleich</span>
+    </h1>
+    <p>Zwei Aktien auswählen — sofortiger Vergleich mit echten Daten von Yahoo Finance. Suchvorschläge für über 200 Aktien.</p>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       SEARCH PANEL
+  ══════════════════════════════════════ -->
+  <section class="search-panel fade-in">
+    <div class="search-grid">
+
+      <!-- Stock A -->
+      <div class="search-col">
+        <label for="searchA"><span style="color:var(--col-a)">▲</span> Aktie A</label>
+        <div class="search-input-wrap">
+          <input
+            id="searchA"
+            class="search-input"
+            type="text"
+            placeholder="z.B. AAPL, SAP, Apple…"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="search"
+          >
+          <div id="suggestionsA" class="suggestions"></div>
+        </div>
+        <div class="selected-stock">
+          <span id="flagA" class="sel-flag"></span>
+          <span id="tickerA" class="sel-ticker a"></span>
+          <span id="companyA" class="sel-name"></span>
+        </div>
+      </div>
+
+      <!-- VS -->
+      <div class="vs-divider">vs</div>
+
+      <!-- Stock B -->
+      <div class="search-col">
+        <label for="searchB"><span style="color:var(--col-b)">▲</span> Aktie B</label>
+        <div class="search-input-wrap">
+          <input
+            id="searchB"
+            class="search-input stock-b"
+            type="text"
+            placeholder="z.B. MSFT, BMW, Microsoft…"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="search"
+          >
+          <div id="suggestionsB" class="suggestions"></div>
+        </div>
+        <div class="selected-stock">
+          <span id="flagB" class="sel-flag"></span>
+          <span id="tickerB" class="sel-ticker b"></span>
+          <span id="companyB" class="sel-name"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare-btn-wrap">
+      <button id="compareBtn" class="compare-btn" disabled>
+        ⟶ Jetzt vergleichen
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       LOADING
+  ══════════════════════════════════════ -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Lade Marktdaten…</p>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ERROR
+  ══════════════════════════════════════ -->
+  <div id="errorMsg"></div>
+
+  <!-- ══════════════════════════════════════
+       REPORT (dynamically filled)
+  ══════════════════════════════════════ -->
+  <div id="report">
+
+    <!-- Report Header -->
+    <div class="report-header fade-in">
+      <div class="rep-stock a">
+        <div class="rep-flag-sym">
+          <span id="rep-flagA" class="rep-flag"></span>
+          <span id="rep-symA" class="rep-sym a"></span>
+        </div>
+        <div id="rep-nameA" class="rep-name"></div>
+      </div>
+      <div class="rep-vs">vs</div>
+      <div class="rep-stock b">
+        <div class="rep-flag-sym">
+          <span id="rep-symB" class="rep-sym b"></span>
+          <span id="rep-flagB" class="rep-flag"></span>
+        </div>
+        <div id="rep-nameB" class="rep-name"></div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="section-label">📊 Kennzahlen im Überblick</div>
+    <div class="kpi-grid fade-in">
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Aktueller Kurs</div>
+        <div class="kpi-pair">
+          <div class="kpi-side">
+            <div class="kpi-ticker-lbl" id="kpiLblA-price"></div>
+            <div class="kpi-value a" id="kpi-price-a">—</div>
+          </div>
+          <div class="kpi-side" style="text-align:right">
+            <div class="kpi-ticker-lbl" id="kpiLblB-price"></div>
+            <div class="kpi-value b" id="kpi-price-b">—</div>
+          </div>
+        </div>
+        <div id="kpi-price-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Marktkapitalisierung</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-mcap-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-mcap-b">—</div></div>
+        </div>
+        <div id="kpi-mcap-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">KGV (TTM)</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-pe-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-pe-b">—</div></div>
+        </div>
+        <div id="kpi-pe-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Forward KGV</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-fpe-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-fpe-b">—</div></div>
+        </div>
+        <div id="kpi-fpe-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">52W Performance</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-52w-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-52w-b">—</div></div>
+        </div>
+        <div id="kpi-52w-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Dividendenrendite</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-div-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-div-b">—</div></div>
+        </div>
+        <div id="kpi-div-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Ø Analysten-Ziel</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-target-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-target-b">—</div></div>
+        </div>
+        <div id="kpi-target-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">EPS (TTM)</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-eps-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-eps-b">—</div></div>
+        </div>
+        <div id="kpi-eps-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Beta (Risiko)</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-beta-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-beta-b">—</div></div>
+        </div>
+        <div id="kpi-beta-winner" class="winner-badge muted">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label-sm">Jahresumsatz</div>
+        <div class="kpi-pair">
+          <div class="kpi-side"><div class="kpi-value a" id="kpi-rev-a">—</div></div>
+          <div class="kpi-side" style="text-align:right"><div class="kpi-value b" id="kpi-rev-b">—</div></div>
+        </div>
+        <div id="kpi-rev-winner" class="winner-badge muted">—</div>
+      </div>
+
+    </div>
+
+    <!-- Price Chart -->
+    <div class="chart-card fade-in">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Kursentwicklung — 1 Jahr</div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-dot" id="legendA">—</span>
+          <span class="legend-dot b" id="legendB">—</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <div class="chart-note">Normalisiert auf 100 = Startpunkt · Wöchentliche Schlusskurse</div>
+    </div>
+
+    <!-- Scorecard -->
+    <div class="section-label">🏆 Scorecard</div>
+    <div class="scorecard-wrap fade-in">
+      <table class="scorecard">
+        <thead>
+          <tr>
+            <th>Metrik</th>
+            <th id="sc-head-a" style="color:var(--col-a)">—</th>
+            <th id="sc-head-b" style="color:var(--col-b)">—</th>
+            <th>Gewinner</th>
+          </tr>
+        </thead>
+        <tbody id="scorecardBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Winner Banner -->
+    <div class="winner-banner fade-in">
+      <span class="winner-crown">🏆</span>
+      <div class="winner-label-sm">Gesamtsieger — Fundamentalanalyse</div>
+      <div id="winnerName"></div>
+      <p id="winnerDesc"></p>
+      <div class="score-pills">
+        <div class="score-pill">
+          <div class="pill-label" id="scoreLabelA">—</div>
+          <div class="pill-val" id="scoreA">0</div>
+        </div>
+        <div class="score-pill">
+          <div class="pill-label" id="scoreLabelB">—</div>
+          <div class="pill-val" id="scoreB">0</div>
+        </div>
+      </div>
+      <p style="margin-top:20px;font-size:0.7rem;color:var(--text-3);font-family:'JetBrains Mono',monospace;">
+        ⚠️ Kein Investmentrat · Daten von Yahoo Finance · Nur zu Informationszwecken
+      </p>
+    </div>
+
+  </div><!-- /#report -->
+
+  <footer class="site-footer">
+    <p>StockCompare · US · DE · AT · Powered by Yahoo Finance API</p>
+    <p style="margin-top:6px">Open Source auf <a href="https://github.com" style="color:var(--col-a);text-decoration:none">GitHub Pages</a> · Kein Investitionsrat</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── STOCK DATABASE ── US · DE · AT
+// Used for instant autocomplete suggestions
+window.STOCK_DB = [
+  // ═══════════════════════════════
+  // 🇺🇸 USA — S&P 500 & NASDAQ
+  // ═══════════════════════════════
+  { symbol: "AAPL",  name: "Apple Inc.",                    exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "MSFT",  name: "Microsoft Corporation",          exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "GOOGL", name: "Alphabet Inc. (Class A)",        exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "GOOG",  name: "Alphabet Inc. (Class C)",        exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "AMZN",  name: "Amazon.com Inc.",                exchange: "NASDAQ", country: "🇺🇸", sector: "Consumer" },
+  { symbol: "NVDA",  name: "NVIDIA Corporation",             exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "META",  name: "Meta Platforms Inc.",            exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "TSLA",  name: "Tesla Inc.",                     exchange: "NASDAQ", country: "🇺🇸", sector: "Auto" },
+  { symbol: "AVGO",  name: "Broadcom Inc.",                  exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "JPM",   name: "JPMorgan Chase & Co.",           exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "V",     name: "Visa Inc.",                      exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "MA",    name: "Mastercard Inc.",                exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "UNH",   name: "UnitedHealth Group Inc.",        exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "XOM",   name: "Exxon Mobil Corporation",        exchange: "NYSE",   country: "🇺🇸", sector: "Energy" },
+  { symbol: "WMT",   name: "Walmart Inc.",                   exchange: "NYSE",   country: "🇺🇸", sector: "Consumer" },
+  { symbol: "LLY",   name: "Eli Lilly and Company",          exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "JNJ",   name: "Johnson & Johnson",              exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "PG",    name: "Procter & Gamble Co.",           exchange: "NYSE",   country: "🇺🇸", sector: "Consumer" },
+  { symbol: "HD",    name: "The Home Depot Inc.",            exchange: "NYSE",   country: "🇺🇸", sector: "Consumer" },
+  { symbol: "ORCL",  name: "Oracle Corporation",             exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "BAC",   name: "Bank of America Corp.",          exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "ABBV",  name: "AbbVie Inc.",                    exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "KO",    name: "The Coca-Cola Company",          exchange: "NYSE",   country: "🇺🇸", sector: "Consumer" },
+  { symbol: "COST",  name: "Costco Wholesale Corporation",   exchange: "NASDAQ", country: "🇺🇸", sector: "Consumer" },
+  { symbol: "AMD",   name: "Advanced Micro Devices Inc.",    exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "NFLX",  name: "Netflix Inc.",                   exchange: "NASDAQ", country: "🇺🇸", sector: "Media" },
+  { symbol: "CRM",   name: "Salesforce Inc.",                exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "ADBE",  name: "Adobe Inc.",                     exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "PEP",   name: "PepsiCo Inc.",                   exchange: "NASDAQ", country: "🇺🇸", sector: "Consumer" },
+  { symbol: "INTC",  name: "Intel Corporation",              exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "QCOM",  name: "Qualcomm Inc.",                  exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "CSCO",  name: "Cisco Systems Inc.",             exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "IBM",   name: "IBM Corporation",                exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "GS",    name: "Goldman Sachs Group Inc.",       exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "MS",    name: "Morgan Stanley",                 exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "AMGN",  name: "Amgen Inc.",                     exchange: "NASDAQ", country: "🇺🇸", sector: "Health" },
+  { symbol: "GILD",  name: "Gilead Sciences Inc.",           exchange: "NASDAQ", country: "🇺🇸", sector: "Health" },
+  { symbol: "MCD",   name: "McDonald's Corporation",         exchange: "NYSE",   country: "🇺🇸", sector: "Consumer" },
+  { symbol: "DIS",   name: "The Walt Disney Company",        exchange: "NYSE",   country: "🇺🇸", sector: "Media" },
+  { symbol: "PYPL",  name: "PayPal Holdings Inc.",           exchange: "NASDAQ", country: "🇺🇸", sector: "Finance" },
+  { symbol: "UBER",  name: "Uber Technologies Inc.",         exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "ABNB",  name: "Airbnb Inc.",                    exchange: "NASDAQ", country: "🇺🇸", sector: "Travel" },
+  { symbol: "SPOT",  name: "Spotify Technology S.A.",        exchange: "NYSE",   country: "🇺🇸", sector: "Media" },
+  { symbol: "SNAP",  name: "Snap Inc.",                      exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "X",     name: "United States Steel Corporation",exchange: "NYSE",   country: "🇺🇸", sector: "Industry" },
+  { symbol: "F",     name: "Ford Motor Company",             exchange: "NYSE",   country: "🇺🇸", sector: "Auto" },
+  { symbol: "GM",    name: "General Motors Company",         exchange: "NYSE",   country: "🇺🇸", sector: "Auto" },
+  { symbol: "BA",    name: "Boeing Company",                 exchange: "NYSE",   country: "🇺🇸", sector: "Aerospace" },
+  { symbol: "GE",    name: "GE Aerospace",                   exchange: "NYSE",   country: "🇺🇸", sector: "Aerospace" },
+  { symbol: "CVX",   name: "Chevron Corporation",            exchange: "NYSE",   country: "🇺🇸", sector: "Energy" },
+  { symbol: "PFE",   name: "Pfizer Inc.",                    exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "MRK",   name: "Merck & Co. Inc.",               exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "TMO",   name: "Thermo Fisher Scientific Inc.",  exchange: "NYSE",   country: "🇺🇸", sector: "Health" },
+  { symbol: "SBUX",  name: "Starbucks Corporation",          exchange: "NASDAQ", country: "🇺🇸", sector: "Consumer" },
+  { symbol: "NKE",   name: "Nike Inc.",                      exchange: "NYSE",   country: "🇺🇸", sector: "Consumer" },
+  { symbol: "T",     name: "AT&T Inc.",                      exchange: "NYSE",   country: "🇺🇸", sector: "Telecom" },
+  { symbol: "VZ",    name: "Verizon Communications Inc.",    exchange: "NYSE",   country: "🇺🇸", sector: "Telecom" },
+  { symbol: "WFC",   name: "Wells Fargo & Company",          exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "C",     name: "Citigroup Inc.",                 exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "AXP",   name: "American Express Company",       exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "BRK.B", name: "Berkshire Hathaway Inc. B",      exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "BLK",   name: "BlackRock Inc.",                 exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "SPGI",  name: "S&P Global Inc.",                exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "RTX",   name: "RTX Corporation",                exchange: "NYSE",   country: "🇺🇸", sector: "Aerospace" },
+  { symbol: "LMT",   name: "Lockheed Martin Corporation",    exchange: "NYSE",   country: "🇺🇸", sector: "Aerospace" },
+  { symbol: "CAT",   name: "Caterpillar Inc.",               exchange: "NYSE",   country: "🇺🇸", sector: "Industry" },
+  { symbol: "DE",    name: "Deere & Company",                exchange: "NYSE",   country: "🇺🇸", sector: "Industry" },
+  { symbol: "HON",   name: "Honeywell International Inc.",   exchange: "NASDAQ", country: "🇺🇸", sector: "Industry" },
+  { symbol: "NOW",   name: "ServiceNow Inc.",                exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "SNOW",  name: "Snowflake Inc.",                 exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "PLTR",  name: "Palantir Technologies Inc.",     exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "COIN",  name: "Coinbase Global Inc.",           exchange: "NASDAQ", country: "🇺🇸", sector: "Finance" },
+  { symbol: "RBLX",  name: "Roblox Corporation",             exchange: "NYSE",   country: "🇺🇸", sector: "Gaming" },
+  { symbol: "RIVN",  name: "Rivian Automotive Inc.",         exchange: "NASDAQ", country: "🇺🇸", sector: "Auto" },
+  { symbol: "LCID",  name: "Lucid Group Inc.",               exchange: "NASDAQ", country: "🇺🇸", sector: "Auto" },
+  { symbol: "DKNG",  name: "DraftKings Inc.",                exchange: "NASDAQ", country: "🇺🇸", sector: "Gaming" },
+  { symbol: "SQ",    name: "Block Inc.",                     exchange: "NYSE",   country: "🇺🇸", sector: "Finance" },
+  { symbol: "SHOP",  name: "Shopify Inc.",                   exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "TWLO",  name: "Twilio Inc.",                    exchange: "NYSE",   country: "🇺🇸", sector: "Tech" },
+  { symbol: "ZM",    name: "Zoom Video Communications Inc.", exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "DOCU",  name: "DocuSign Inc.",                  exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+  { symbol: "ROKU",  name: "Roku Inc.",                      exchange: "NASDAQ", country: "🇺🇸", sector: "Tech" },
+
+  // ═══════════════════════════════
+  // 🇩🇪 DEUTSCHLAND — DAX · MDAX · SDAX
+  // ═══════════════════════════════
+  { symbol: "SAP.DE",  name: "SAP SE",                        exchange: "XETRA", country: "🇩🇪", sector: "Tech" },
+  { symbol: "SIE.DE",  name: "Siemens AG",                    exchange: "XETRA", country: "🇩🇪", sector: "Industry" },
+  { symbol: "ALV.DE",  name: "Allianz SE",                    exchange: "XETRA", country: "🇩🇪", sector: "Finance" },
+  { symbol: "VOW3.DE", name: "Volkswagen AG (Vorzug)",         exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "BMW.DE",  name: "BMW AG",                        exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "MBG.DE",  name: "Mercedes-Benz Group AG",        exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "BAYN.DE", name: "Bayer AG",                      exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "BASF.DE", name: "BASF SE",                       exchange: "XETRA", country: "🇩🇪", sector: "Chemical" },
+  { symbol: "DBK.DE",  name: "Deutsche Bank AG",              exchange: "XETRA", country: "🇩🇪", sector: "Finance" },
+  { symbol: "DTE.DE",  name: "Deutsche Telekom AG",           exchange: "XETRA", country: "🇩🇪", sector: "Telecom" },
+  { symbol: "RWE.DE",  name: "RWE AG",                        exchange: "XETRA", country: "🇩🇪", sector: "Energy" },
+  { symbol: "EOAN.DE", name: "E.ON SE",                       exchange: "XETRA", country: "🇩🇪", sector: "Energy" },
+  { symbol: "MUV2.DE", name: "Münchener Rückversicherung AG", exchange: "XETRA", country: "🇩🇪", sector: "Finance" },
+  { symbol: "HNR1.DE", name: "Hannover Rück SE",              exchange: "XETRA", country: "🇩🇪", sector: "Finance" },
+  { symbol: "FRE.DE",  name: "Fresenius SE & Co. KGaA",       exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "FME.DE",  name: "Fresenius Medical Care AG",     exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "HEI.DE",  name: "HeidelbergCement AG",           exchange: "XETRA", country: "🇩🇪", sector: "Industry" },
+  { symbol: "LIN.DE",  name: "Linde plc",                     exchange: "XETRA", country: "🇩🇪", sector: "Chemical" },
+  { symbol: "CON.DE",  name: "Continental AG",                exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "ZAL.DE",  name: "Zalando SE",                    exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "HFG.DE",  name: "HelloFresh SE",                 exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "AUTO.DE", name: "AUTO1 Group SE",                exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "DE000A1EWWW0", name: "Adidas AG",                exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "ADS.DE",  name: "Adidas AG",                     exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "PUMA.DE", name: "PUMA SE",                       exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "VNA.DE",  name: "Vonovia SE",                    exchange: "XETRA", country: "🇩🇪", sector: "Real Estate" },
+  { symbol: "DHL.DE",  name: "DHL Group",                     exchange: "XETRA", country: "🇩🇪", sector: "Logistics" },
+  { symbol: "DPW.DE",  name: "Deutsche Post AG",              exchange: "XETRA", country: "🇩🇪", sector: "Logistics" },
+  { symbol: "MTX.DE",  name: "MTU Aero Engines AG",           exchange: "XETRA", country: "🇩🇪", sector: "Aerospace" },
+  { symbol: "AIXA.DE", name: "AIXTRON SE",                    exchange: "XETRA", country: "🇩🇪", sector: "Tech" },
+  { symbol: "WAF.DE",  name: "Siltronic AG",                  exchange: "XETRA", country: "🇩🇪", sector: "Tech" },
+  { symbol: "1COV.DE", name: "Covestro AG",                   exchange: "XETRA", country: "🇩🇪", sector: "Chemical" },
+  { symbol: "SHL.DE",  name: "Siemens Healthineers AG",       exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "SHL.F",   name: "Siemens Healthineers AG",       exchange: "FSE",   country: "🇩🇪", sector: "Health" },
+  { symbol: "BEAN.DE", name: "Beiersdorf AG",                 exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "HEN3.DE", name: "Henkel AG & Co. KGaA",          exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "SRT.DE",  name: "Sartorius AG",                  exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "PAH3.DE", name: "Porsche Automobil Holding SE",  exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "P911.DE", name: "Porsche AG",                    exchange: "XETRA", country: "🇩🇪", sector: "Auto" },
+  { symbol: "IFX.DE",  name: "Infineon Technologies AG",      exchange: "XETRA", country: "🇩🇪", sector: "Tech" },
+  { symbol: "DHER.DE", name: "Delivery Hero SE",              exchange: "XETRA", country: "🇩🇪", sector: "Consumer" },
+  { symbol: "HLAG.DE", name: "Hapag-Lloyd AG",                exchange: "XETRA", country: "🇩🇪", sector: "Logistics" },
+  { symbol: "COP.DE",  name: "Compugroup Medical SE",         exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "MOR.DE",  name: "MorphoSys AG",                  exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+  { symbol: "ARND.DE", name: "Aroundtown SA",                 exchange: "XETRA", country: "🇩🇪", sector: "Real Estate" },
+  { symbol: "ADM.DE",  name: "Admicom Oyj",                   exchange: "XETRA", country: "🇩🇪", sector: "Tech" },
+  { symbol: "GXI.DE",  name: "Gerresheimer AG",               exchange: "XETRA", country: "🇩🇪", sector: "Health" },
+
+  // ═══════════════════════════════
+  // 🇦🇹 ÖSTERREICH — ATX
+  // ═══════════════════════════════
+  { symbol: "EBS.VI",  name: "Erste Group Bank AG",           exchange: "WBAG",  country: "🇦🇹", sector: "Finance" },
+  { symbol: "OMV.VI",  name: "OMV AG",                        exchange: "WBAG",  country: "🇦🇹", sector: "Energy" },
+  { symbol: "RBI.VI",  name: "Raiffeisen Bank International AG",exchange: "WBAG", country: "🇦🇹", sector: "Finance" },
+  { symbol: "VIG.VI",  name: "Vienna Insurance Group AG",     exchange: "WBAG",  country: "🇦🇹", sector: "Finance" },
+  { symbol: "ANDR.VI", name: "Andritz AG",                    exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "ATS.VI",  name: "AT&S Austria Technologie AG",   exchange: "WBAG",  country: "🇦🇹", sector: "Tech" },
+  { symbol: "BAWAG.VI",name: "BAWAG Group AG",                exchange: "WBAG",  country: "🇦🇹", sector: "Finance" },
+  { symbol: "BRU.VI",  name: "Brau Union Österreich AG",      exchange: "WBAG",  country: "🇦🇹", sector: "Consumer" },
+  { symbol: "CAI.VI",  name: "CA Immobilien Anlagen AG",      exchange: "WBAG",  country: "🇦🇹", sector: "Real Estate" },
+  { symbol: "EVN.VI",  name: "EVN AG",                        exchange: "WBAG",  country: "🇦🇹", sector: "Energy" },
+  { symbol: "FACC.VI", name: "FACC AG",                       exchange: "WBAG",  country: "🇦🇹", sector: "Aerospace" },
+  { symbol: "FLU.VI",  name: "Flughafen Wien AG",             exchange: "WBAG",  country: "🇦🇹", sector: "Transport" },
+  { symbol: "IIA.VI",  name: "IIA Industrieholding AG",       exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "IMMO.VI", name: "Immofinanz AG",                 exchange: "WBAG",  country: "🇦🇹", sector: "Real Estate" },
+  { symbol: "KTM.VI",  name: "Pierer Mobility AG",            exchange: "WBAG",  country: "🇦🇹", sector: "Auto" },
+  { symbol: "LNZ.VI",  name: "Linz Textil Holding AG",        exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "MIBA.VI", name: "Miba AG",                       exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "POS.VI",  name: "Polytec Holding AG",            exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "RHI.VI",  name: "RHI Magnesita NV",             exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "SBO.VI",  name: "Schoeller-Bleckmann Oilfield AG",exchange: "WBAG", country: "🇦🇹", sector: "Energy" },
+  { symbol: "STLX.VI", name: "Strabag SE",                   exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "TKA.VI",  name: "Telekom Austria AG",            exchange: "WBAG",  country: "🇦🇹", sector: "Telecom" },
+  { symbol: "UBM.VI",  name: "UBM Development AG",            exchange: "WBAG",  country: "🇦🇹", sector: "Real Estate" },
+  { symbol: "VER.VI",  name: "Verbund AG",                    exchange: "WBAG",  country: "🇦🇹", sector: "Energy" },
+  { symbol: "VOE.VI",  name: "Voestalpine AG",                exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "WIE.VI",  name: "Wienerberger AG",               exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "ZAG.VI",  name: "Zumtobel Group AG",             exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+  { symbol: "DO.VI",   name: "DO & CO AG",                    exchange: "WBAG",  country: "🇦🇹", sector: "Consumer" },
+  { symbol: "KTMY.VI", name: "KTM Industries AG",             exchange: "WBAG",  country: "🇦🇹", sector: "Auto" },
+  { symbol: "MMK.VI",  name: "Mayr-Melnhof Karton AG",        exchange: "WBAG",  country: "🇦🇹", sector: "Industry" },
+];
+
+</script>
+<script>
+// ══════════════════════════════════════════════════════
+//  STOCK COMPARE APP  — app.js
+//  Fetches via Yahoo Finance (CORS proxy), renders charts
+// ══════════════════════════════════════════════════════
+
+const PROXY = "https://corsproxy.io/?url=";
+const YF_BASE = "https://query1.finance.yahoo.com/v8/finance/chart/";
+const YF_QUOTE = "https://query1.finance.yahoo.com/v7/finance/quote?symbols=";
+const YF_SEARCH = "https://query1.finance.yahoo.com/v1/finance/search?q=";
+
+// ── STATE ──
+const state = {
+  stockA: null,
+  stockB: null,
+  dataA: null,
+  dataB: null,
+  charts: {},
+  searchTarget: null,
+};
+
+// ── DOM REFS ──
+const elA = {
+  search: document.getElementById("searchA"),
+  suggestions: document.getElementById("suggestionsA"),
+  ticker: document.getElementById("tickerA"),
+  company: document.getElementById("companyA"),
+  price: document.getElementById("priceA"),
+  change: document.getElementById("changeA"),
+  flag: document.getElementById("flagA"),
+};
+const elB = {
+  search: document.getElementById("searchB"),
+  suggestions: document.getElementById("suggestionsB"),
+  ticker: document.getElementById("tickerB"),
+  company: document.getElementById("companyB"),
+  price: document.getElementById("priceB"),
+  change: document.getElementById("changeB"),
+  flag: document.getElementById("flagB"),
+};
+const compareBtn = document.getElementById("compareBtn");
+const loadingEl = document.getElementById("loading");
+const reportEl = document.getElementById("report");
+const errorEl = document.getElementById("errorMsg");
+
+// ── SEARCH AUTOCOMPLETE ──
+function setupSearch(el, target) {
+  let debounce;
+  el.search.addEventListener("input", () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const q = el.search.value.trim().toLowerCase();
+      if (q.length < 1) { hideSuggestions(el); return; }
+      showSuggestions(el, q, target);
+    }, 120);
+  });
+
+  el.search.addEventListener("focus", () => {
+    const q = el.search.value.trim().toLowerCase();
+    if (q.length >= 1) showSuggestions(el, q, target);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!el.search.contains(e.target) && !el.suggestions.contains(e.target)) {
+      hideSuggestions(el);
+    }
+  });
+}
+
+function showSuggestions(el, q, target) {
+  const results = window.STOCK_DB.filter(s =>
+    s.symbol.toLowerCase().includes(q) ||
+    s.name.toLowerCase().includes(q) ||
+    s.exchange.toLowerCase().includes(q) ||
+    s.sector.toLowerCase().includes(q)
+  ).slice(0, 8);
+
+  if (!results.length) { hideSuggestions(el); return; }
+
+  el.suggestions.innerHTML = results.map(s => `
+    <div class="suggestion-item" data-symbol="${s.symbol}" data-name="${s.name}" data-country="${s.country}" data-exchange="${s.exchange}">
+      <div class="sug-left">
+        <span class="sug-flag">${s.country}</span>
+        <div>
+          <div class="sug-symbol">${highlight(s.symbol, q)}</div>
+          <div class="sug-name">${highlight(s.name, q)}</div>
+        </div>
+      </div>
+      <div class="sug-right">
+        <span class="sug-exchange">${s.exchange}</span>
+        <span class="sug-sector">${s.sector}</span>
+      </div>
+    </div>
+  `).join("");
+
+  el.suggestions.style.display = "block";
+
+  el.suggestions.querySelectorAll(".suggestion-item").forEach(item => {
+    item.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      const sym = item.dataset.symbol;
+      const name = item.dataset.name;
+      const country = item.dataset.country;
+      el.search.value = `${sym} — ${name}`;
+      if (target === "A") {
+        state.stockA = { symbol: sym, name, country };
+        elA.ticker.textContent = sym;
+        elA.company.textContent = name;
+        elA.flag.textContent = country;
+      } else {
+        state.stockB = { symbol: sym, name, country };
+        elB.ticker.textContent = sym;
+        elB.company.textContent = name;
+        elB.flag.textContent = country;
+      }
+      hideSuggestions(el);
+      updateCompareBtn();
+    });
+  });
+}
+
+function hideSuggestions(el) {
+  el.suggestions.style.display = "none";
+}
+
+function highlight(text, q) {
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return escHtml(text);
+  return escHtml(text.slice(0, idx))
+    + `<mark>${escHtml(text.slice(idx, idx + q.length))}</mark>`
+    + escHtml(text.slice(idx + q.length));
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function updateCompareBtn() {
+  compareBtn.disabled = !(state.stockA && state.stockB);
+  if (!compareBtn.disabled) {
+    compareBtn.classList.add("ready");
+  }
+}
+
+// ── FETCH STOCK DATA ──
+async function fetchQuote(symbol) {
+  const url = `${PROXY}${encodeURIComponent(YF_QUOTE + symbol)}`;
+  const res = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!res.ok) throw new Error(`Fetch failed: ${symbol}`);
+  const json = await res.json();
+  const q = json.quoteResponse?.result?.[0];
+  if (!q) throw new Error(`No data for ${symbol}`);
+  return q;
+}
+
+async function fetchHistory(symbol, period = "1y") {
+  const url = `${PROXY}${encodeURIComponent(`${YF_BASE}${symbol}?interval=1wk&range=${period}`)}`;
+  const res = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!res.ok) throw new Error(`History fetch failed: ${symbol}`);
+  const json = await res.json();
+  const result = json.chart?.result?.[0];
+  if (!result) throw new Error(`No history for ${symbol}`);
+  return {
+    timestamps: result.timestamp.map(t => new Date(t * 1000)),
+    closes: result.indicators.quote[0].close,
+  };
+}
+
+// ── MAIN COMPARE ──
+compareBtn.addEventListener("click", runCompare);
+
+async function runCompare() {
+  if (!state.stockA || !state.stockB) return;
+  setLoading(true);
+  hideError();
+  reportEl.style.display = "none";
+
+  try {
+    const [qA, qB, hA, hB] = await Promise.all([
+      fetchQuote(state.stockA.symbol),
+      fetchQuote(state.stockB.symbol),
+      fetchHistory(state.stockA.symbol),
+      fetchHistory(state.stockB.symbol),
+    ]);
+
+    state.dataA = { quote: qA, history: hA, stock: state.stockA };
+    state.dataB = { quote: qB, history: hB, stock: state.stockB };
+
+    renderReport();
+    reportEl.style.display = "block";
+    reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    showError("Fehler beim Laden: " + err.message + " — Bitte Symbole prüfen oder später erneut versuchen.");
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── RENDER REPORT ──
+function renderReport() {
+  const A = state.dataA;
+  const B = state.dataB;
+  const qA = A.quote;
+  const qB = B.quote;
+
+  // Header
+  document.getElementById("rep-nameA").textContent = qA.shortName || A.stock.name;
+  document.getElementById("rep-nameB").textContent = qB.shortName || B.stock.name;
+  document.getElementById("rep-symA").textContent = A.stock.symbol;
+  document.getElementById("rep-symB").textContent = B.stock.symbol;
+  document.getElementById("rep-flagA").textContent = A.stock.country;
+  document.getElementById("rep-flagB").textContent = B.stock.country;
+
+  // KPIs
+  renderKPIs(qA, qB);
+
+  // Price chart
+  renderPriceChart(A, B);
+
+  // Scorecard
+  renderScorecard(qA, qB);
+
+  // Trigger fade-ins
+  document.querySelectorAll(".fade-in").forEach(el => {
+    el.classList.remove("visible");
+    setTimeout(() => el.classList.add("visible"), 50);
+  });
+}
+
+function fmt(val, prefix = "", suffix = "", decimals = 2) {
+  if (val == null || isNaN(val)) return "—";
+  return prefix + val.toFixed(decimals) + suffix;
+}
+
+function fmtBig(val, prefix = "$") {
+  if (val == null || isNaN(val)) return "—";
+  if (val >= 1e12) return prefix + (val / 1e12).toFixed(2) + " Bio";
+  if (val >= 1e9)  return prefix + (val / 1e9).toFixed(2) + " Mrd";
+  if (val >= 1e6)  return prefix + (val / 1e6).toFixed(2) + " Mio";
+  return prefix + val.toFixed(2);
+}
+
+function fmtPct(val) {
+  if (val == null || isNaN(val)) return "—";
+  const sign = val >= 0 ? "+" : "";
+  return sign + (val * 100).toFixed(2) + "%";
+}
+
+function setCellPair(id, valA, valB, fmtFn, higherIsBetter = true) {
+  const cellA = document.getElementById(`kpi-${id}-a`);
+  const cellB = document.getElementById(`kpi-${id}-b`);
+  const badge = document.getElementById(`kpi-${id}-winner`);
+
+  if (cellA) cellA.textContent = fmtFn(valA);
+  if (cellB) cellB.textContent = fmtFn(valB);
+
+  if (badge && valA != null && valB != null && !isNaN(valA) && !isNaN(valB)) {
+    const aWins = higherIsBetter ? valA > valB : valA < valB;
+    const tie = Math.abs(valA - valB) / (Math.abs(valA) + 0.0001) < 0.01;
+    if (tie) {
+      badge.textContent = "≈ Gleich";
+      badge.className = "winner-badge amber";
+    } else if (aWins) {
+      badge.textContent = "▲ " + state.stockA.symbol;
+      badge.className = "winner-badge green";
+    } else {
+      badge.textContent = "▲ " + state.stockB.symbol;
+      badge.className = "winner-badge blue";
+    }
+  } else if (badge) {
+    badge.textContent = "—";
+    badge.className = "winner-badge muted";
+  }
+}
+
+function renderKPIs(qA, qB) {
+  // Kurs
+  setCellPair("price", qA.regularMarketPrice, qB.regularMarketPrice,
+    v => fmt(v, (qA.currency === "EUR" ? "€" : "$")), true);
+  // Marktkapitalisierung
+  setCellPair("mcap", qA.marketCap, qB.marketCap,
+    v => fmtBig(v, qA.currency === "EUR" ? "€" : "$"), true);
+  // KGV
+  setCellPair("pe", qA.trailingPE, qB.trailingPE,
+    v => fmt(v, "", "×"), false);
+  // Forward KGV
+  setCellPair("fpe", qA.forwardPE, qB.forwardPE,
+    v => fmt(v, "", "×"), false);
+  // 52-Wochen-Änderung
+  setCellPair("52w", qA["52WeekChange"], qB["52WeekChange"],
+    v => fmtPct(v), true);
+  // Dividendenrendite
+  setCellPair("div", qA.trailingAnnualDividendYield, qB.trailingAnnualDividendYield,
+    v => fmtPct(v), true);
+  // Analystenziel
+  setCellPair("target", qA.targetMeanPrice, qB.targetMeanPrice,
+    v => fmt(v, qA.currency === "EUR" ? "€" : "$"), true);
+  // EPS
+  setCellPair("eps", qA.trailingEps, qB.trailingEps,
+    v => fmt(v, qA.currency === "EUR" ? "€" : "$"), true);
+  // Beta
+  setCellPair("beta", qA.beta, qB.beta, v => fmt(v, "", "", 2), false);
+  // Umsatz (ttm)
+  setCellPair("rev", qA.totalRevenue, qB.totalRevenue,
+    v => fmtBig(v, qA.currency === "EUR" ? "€" : "$"), true);
+}
+
+// ── PRICE CHART ──
+function renderPriceChart(A, B) {
+  const ctx = document.getElementById("priceChart").getContext("2d");
+  if (state.charts.price) state.charts.price.destroy();
+
+  // Normalize to 100 at start
+  const normalizeClose = (closes) => {
+    const base = closes.find(v => v != null) || 1;
+    return closes.map(v => v == null ? null : (v / base) * 100);
+  };
+
+  const labelsA = A.history.timestamps.map(d => d.toLocaleDateString("de-DE", { month: "short", year: "2-digit" }));
+
+  state.charts.price = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labelsA,
+      datasets: [
+        {
+          label: A.stock.symbol,
+          data: normalizeClose(A.history.closes),
+          borderColor: "#a78bfa",
+          backgroundColor: "rgba(167,139,250,0.08)",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.3,
+          fill: true,
+        },
+        {
+          label: B.stock.symbol,
+          data: normalizeClose(B.history.closes),
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56,189,248,0.08)",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.3,
+          fill: true,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#1a1e2a",
+          borderColor: "#2a3040",
+          borderWidth: 1,
+          titleColor: "#f0f4ff",
+          bodyColor: "#8892a4",
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw?.toFixed(1)}` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: "rgba(30,35,48,0.8)" },
+          ticks: { color: "#4a5568", maxTicksLimit: 8, font: { size: 10, family: "'JetBrains Mono'" } }
+        },
+        y: {
+          grid: { color: "rgba(30,35,48,0.8)" },
+          ticks: {
+            color: "#4a5568",
+            font: { size: 10, family: "'JetBrains Mono'" },
+            callback: v => `${v.toFixed(0)}`
+          }
+        }
+      }
+    }
+  });
+}
+
+// ── SCORECARD ──
+function renderScorecard(qA, qB) {
+  const metrics = [
+    { name: "Marktkapitalisierung",  a: qA.marketCap, b: qB.marketCap, higher: true, fmt: v => fmtBig(v) },
+    { name: "KGV (TTM)",             a: qA.trailingPE, b: qB.trailingPE, higher: false, fmt: v => fmt(v,"","×") },
+    { name: "Forward KGV",           a: qA.forwardPE, b: qB.forwardPE, higher: false, fmt: v => fmt(v,"","×") },
+    { name: "EPS (TTM)",             a: qA.trailingEps, b: qB.trailingEps, higher: true, fmt: v => fmt(v,"$") },
+    { name: "Dividendenrendite",     a: qA.trailingAnnualDividendYield, b: qB.trailingAnnualDividendYield, higher: true, fmt: v => fmtPct(v) },
+    { name: "52W Performance",       a: qA["52WeekChange"], b: qB["52WeekChange"], higher: true, fmt: v => fmtPct(v) },
+    { name: "Analyst-Kursziel",      a: qA.targetMeanPrice, b: qB.targetMeanPrice, higher: true, fmt: v => fmt(v,"$") },
+    { name: "Beta (Volatilität)",    a: qA.beta, b: qB.beta, higher: false, fmt: v => fmt(v,"","",2) },
+    { name: "Jahresumsatz",          a: qA.totalRevenue, b: qB.totalRevenue, higher: true, fmt: v => fmtBig(v) },
+  ];
+
+  let scoreA = 0, scoreB = 0;
+
+  const tbody = document.getElementById("scorecardBody");
+  tbody.innerHTML = metrics.map(m => {
+    const av = m.a, bv = m.b;
+    let winnerCell = `<span class="winner-badge muted">—</span>`;
+    if (av != null && bv != null && !isNaN(av) && !isNaN(bv)) {
+      const aWins = m.higher ? av > bv : av < bv;
+      const tie = Math.abs(av - bv) / (Math.abs(av) + 0.0001) < 0.01;
+      if (tie) {
+        winnerCell = `<span class="winner-badge amber">≈ Gleich</span>`;
+      } else if (aWins) {
+        scoreA++;
+        winnerCell = `<span class="winner-badge green">▲ ${state.stockA.symbol}</span>`;
+      } else {
+        scoreB++;
+        winnerCell = `<span class="winner-badge blue">▲ ${state.stockB.symbol}</span>`;
+      }
+    }
+    return `
+      <tr>
+        <td class="sc-metric">${m.name}</td>
+        <td class="sc-val a">${m.fmt(av)}</td>
+        <td class="sc-val b">${m.fmt(bv)}</td>
+        <td>${winnerCell}</td>
+      </tr>
+    `;
+  }).join("");
+
+  // Winner banner
+  const winnerEl = document.getElementById("winnerBanner");
+  const winnerNameEl = document.getElementById("winnerName");
+  const winnerDescEl = document.getElementById("winnerDesc");
+  const scoreAEl = document.getElementById("scoreA");
+  const scoreBEl = document.getElementById("scoreB");
+  const scoreLabelA = document.getElementById("scoreLabelA");
+  const scoreLabelB = document.getElementById("scoreLabelB");
+
+  scoreAEl.textContent = scoreA;
+  scoreBEl.textContent = scoreB;
+  scoreLabelA.textContent = state.stockA.symbol;
+  scoreLabelB.textContent = state.stockB.symbol;
+
+  if (scoreA > scoreB) {
+    winnerNameEl.textContent = state.stockA.symbol + " gewinnt";
+    winnerNameEl.style.color = "var(--col-a)";
+    winnerDescEl.textContent = `${state.stockA.name} überzeugt in ${scoreA} von ${scoreA+scoreB} Kategorien.`;
+  } else if (scoreB > scoreA) {
+    winnerNameEl.textContent = state.stockB.symbol + " gewinnt";
+    winnerNameEl.style.color = "var(--col-b)";
+    winnerDescEl.textContent = `${state.stockB.name} überzeugt in ${scoreB} von ${scoreA+scoreB} Kategorien.`;
+  } else {
+    winnerNameEl.textContent = "Unentschieden";
+    winnerNameEl.style.color = "var(--amber)";
+    winnerDescEl.textContent = "Beide Aktien sind in gleich vielen Kategorien führend.";
+  }
+}
+
+// ── UI HELPERS ──
+function setLoading(on) {
+  loadingEl.style.display = on ? "flex" : "none";
+  compareBtn.disabled = on;
+}
+
+function showError(msg) {
+  errorEl.textContent = msg;
+  errorEl.style.display = "block";
+}
+
+function hideError() {
+  errorEl.style.display = "none";
+}
+
+// ── INIT ──
+setupSearch(elA, "A");
+setupSearch(elB, "B");
+
+// Scroll animations
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+}, { threshold: 0.08 });
+document.querySelectorAll(".fade-in").forEach(el => obs.observe(el));
+
+</script>
+</body>
+</html>
